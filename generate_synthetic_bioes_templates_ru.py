@@ -74,20 +74,6 @@ class MedicalCausalDataGenerator:
         bioes_tags = self._mark_causal_pair(tokens, cause, effect)
         return sentence, tokens, bioes_tags, "reverse"
 
-    def generate_implicit_causal(self):
-        cause = random.choice(self.causes)
-        effect = random.choice(self.effects)
-        
-        templates = [
-            f"При наличии {cause} у пациентов наблюдается {effect}.",
-            f"На фоне {cause} развивается {effect}.",
-            f"{effect} — частое осложнение при {cause}."
-        ]
-        
-        sentence = random.choice(templates)
-        tokens = self.tokenize_with_punctuation(sentence)
-        bioes_tags = self._mark_causal_pair(tokens, cause, effect)
-        return sentence, tokens, bioes_tags, "implicit"
 
     def generate_negative_example(self):
         safe_actions = [
@@ -163,7 +149,7 @@ class MedicalCausalDataGenerator:
 
     def generate_dataset(self, num_examples=1000):
         """Генерация небольшого датасета для тестирования"""
-        balance_ratio = {'direct': 0.3, 'reverse': 0.3, 'implicit': 0.25, 'negative': 0.15}
+        balance_ratio = {'direct': 0.4, 'reverse': 0.4, 'negative': 0.2}
         dataset = []
         max_attempts = num_examples * 3
         attempts = 0
@@ -179,8 +165,6 @@ class MedicalCausalDataGenerator:
                 example_data = self.generate_direct_causal()
             elif rand_val < balance_ratio['direct'] + balance_ratio['reverse']:
                 example_data = self.generate_reverse_causal()
-            elif rand_val < balance_ratio['direct'] + balance_ratio['reverse'] + balance_ratio['implicit']:
-                example_data = self.generate_implicit_causal()
             else:
                 example_data = self.generate_negative_example()
             
